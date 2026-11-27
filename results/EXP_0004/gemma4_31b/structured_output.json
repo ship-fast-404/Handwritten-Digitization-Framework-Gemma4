@@ -1,0 +1,56 @@
+{
+  "parser": {
+    "name": "rxbench.inference.output_parser",
+    "version": 2,
+    "note": "Deterministic rule-based parse of the raw output. No model was used and no content was corrected, completed or added."
+  },
+  "reasoning_block_present": false,
+  "reasoning_block_chars": 0,
+  "verbatim_transcription": "o/e\nGC-fair\nBP- 110/80mmHg\nPR- 84bpm\n\nReview in OPD 102\n\nUSG 23/3/2021\n-cholecystitis c̄\ncholelithiasis c̄\nmuco/pyo pyocele\nof GB.\n\nRx\ninj diclo 1amp stat\ninj Rantac 1amp stat\nORS in 1 L water.\n\n. T. Diclo 1 tab BD\n. T. Rantac 1 tab OD BBSR\n\n[SIGNATURE]",
+  "parse_status": {
+    "json_valid": false,
+    "json_method": null,
+    "markdown_sections_found": [
+      "verbatim_transcription"
+    ],
+    "missing_sections": [
+      "document_overview",
+      "structured_extraction",
+      "uncertainty_register",
+      "final_validation"
+    ],
+    "missing_categories": [
+      "chief_complaints",
+      "clinical_history",
+      "conditions_diagnoses",
+      "clinical_observations",
+      "measurements_vital_signs",
+      "medication_instructions",
+      "medications",
+      "investigations_tests",
+      "advice_counselling",
+      "follow_up_referral",
+      "other_unclassified"
+    ],
+    "method": "markdown_sections",
+    "structured_parse_successful": true
+  },
+  "uncertainty_markers": {
+    "in_transcription": {
+      "illegible": 0,
+      "partially_legible": 0,
+      "uncertain": 0,
+      "crossed_out": 0,
+      "overwritten": 0,
+      "handwriting_unclear": 0
+    },
+    "in_whole_output": {
+      "illegible": 0,
+      "partially_legible": 0,
+      "uncertain": 0,
+      "crossed_out": 0,
+      "overwritten": 0,
+      "handwriting_unclear": 0
+    }
+  }
+}

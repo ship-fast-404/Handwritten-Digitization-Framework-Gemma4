@@ -1,0 +1,67 @@
+# Handwritten prescription transcription with Gemma 4: application configuration.
+# Relative paths are resolved against the project root. Environment variables
+# RXBENCH_EXPERIMENTS_DIR, RXBENCH_STATE_DIR and RXBENCH_LOG_DIR override the
+# paths below.
+
+paths:
+  experiments_dir: experiments
+  prompt_file: prompts/verbatim_transcription_prompt_v2.txt
+  annotations_dir: annotations
+  state_dir: .state
+  log_dir: logs
+  model_registry: model_registry.yaml
+  # null = the Hugging Face cache (HF_HUB_CACHE / HF_HOME). Set a directory to
+  # keep model snapshots somewhere else.
+  hf_cache_dir: null
+
+execution:
+  # Sequential is the experimental default: load -> infer -> save -> unload -> verify.
+  mode: sequential
+  # Simultaneous serving is not implemented in this baseline; the flag exists so
+  # that enabling it is always an explicit, recorded decision.
+  allow_simultaneous: false
+  device_map: auto
+  # After unloading, memory must return to within this many GB of the
+  # pre-load level, otherwise a warning is written to the metadata.
+  unload_tolerance_gb: 4.0
+  memory_sample_interval_s: 0.25
+
+# Default generation settings (greedy). Every actual value is written to metadata.json.
+generation:
+  do_sample: false
+  temperature: 0.0
+  top_p: null
+  top_k: null
+  max_new_tokens: 8192
+  repetition_penalty: 1.0
+  seed: 0
+  stop_sequences: []
+  # Reasoning / thinking mode of Gemma 4. Off, so that the model answers directly.
+  enable_thinking: false
+
+image:
+  # Rotate according to the EXIF orientation tag so that the page is upright.
+  # Applied identically for every model and recorded as a transformation.
+  apply_exif_orientation: true
+  pdf_render_dpi: 200
+
+# Model settings. `image_processing` holds options of the model's own
+# native image processor only (no cropping, OCR or enhancement).
+models:
+  gemma4_31b:
+    precision: bf16
+    image_processing:
+      # Visual token budget: one of 70, 140, 280, 560, 1120. The checkpoint
+      # default is 280; the official model card recommends higher budgets for
+      # OCR / document parsing, so this framework uses 1120.
+      max_soft_tokens: 1120
+
+privacy:
+  # Inference never contacts the network: models are loaded from local snapshot
+  # directories with local_files_only=True and HF_HUB_OFFLINE=1.
+  force_offline_inference: true
+
+# The prompt transcribes printed form text on purpose, so the check that a prompt contains an
+# "ignore pre-existing printed text" rule is switched off.
+prompt:
+  require_printed_text_exclusion: false

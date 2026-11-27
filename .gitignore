@@ -1,0 +1,23 @@
+# New runs are written here and may contain patient documents: never commit them.
+experiments/
+annotations/
+logs/
+.state/
+
+# Model weights and caches
+*.safetensors
+*.gguf
+hf_cache/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

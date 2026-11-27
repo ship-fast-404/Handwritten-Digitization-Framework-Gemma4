@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "application_version": "0.1.0",
+  "experiment_id": "EXP_0004",
+  "batch_id": "BATCH_20261120_145016",
+  "completion_status": "complete",
+  "output_complete": true,
+  "is_mock": false,
+  "started_at": "2026-11-20T09:28:52+00:00",
+  "finished_at": "2026-11-20T09:29:53+00:00",
+  "input": {
+    "original_filename": "0014.jpg",
+    "image_sha256": "3d3b4494163692d431fa81c686fcd844de46f000337ef9287b5774f5a7d8a366",
+    "model_input_file_sha256": "3d3b4494163692d431fa81c686fcd844de46f000337ef9287b5774f5a7d8a366",
+    "original_width": 853,
+    "original_height": 1280,
+    "pixel_sha256_given_to_model": "975f843c27ba21c509fdefc2cacc198fd6a1f39efd21dca1442d42e91d54d8c0",
+    "pixel_sha256_expected": "975f843c27ba21c509fdefc2cacc198fd6a1f39efd21dca1442d42e91d54d8c0",
+    "transformations_before_processor": []
+  },
+  "prompt": {
+    "sha256": "3eeeae75ece09509db9e2df8e2a785f3922d4b340848b487d6715355f62936ea",
+    "sha256_given_to_model": "3eeeae75ece09509db9e2df8e2a785f3922d4b340848b487d6715355f62936ea",
+    "n_chars": 10946,
+    "rendered_chat_prompt_sha256": "b8ca3ec275b266322822d5c78fabac061f022dc5638044bd19201b57332000bf"
+  },
+  "model": {
+    "key": "gemma4_31b",
+    "identifier": "google/gemma-4-31B-it",
+    "display_name": "Gemma 4 31B IT",
+    "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+    "architecture": "Gemma4ForConditionalGeneration",
+    "parameters_total": 31273088876,
+    "parameters_active": null,
+    "licence": "Apache-2.0"
+  },
+  "backend": {
+    "name": "transformers",
+    "version": "transformers 5.12.1",
+    "model_class": "Gemma4ForConditionalGeneration",
+    "processor_class": "Gemma4Processor"
+  },
+  "precision": "bf16",
+  "quantisation": "none",
+  "device_map": {
+    "devices": [
+      "cuda:0"
+    ],
+    "modules": 1
+  },
+  "image_processing": {
+    "processor_class": "Gemma4Processor",
+    "image_processor_class": "Gemma4ImageProcessor",
+    "explicit_arguments": {
+      "max_soft_tokens": 1120
+    },
+    "input_width": 853,
+    "input_height": 1280,
+    "pixel_values_shape": [
+      1,
+      10080,
+      768
+    ],
+    "image_tokens": 1080,
+    "method": "aspect-ratio-preserving resize to fit a visual token budget",
+    "visual_token_budget": 1120,
+    "checkpoint_default_budget": 280,
+    "patch_size": 16,
+    "pooling_kernel_size": 3,
+    "patches": 10080,
+    "aspect_ratio_preserved": true,
+    "note": "The page is encoded as 10080 patches pooled to at most 1120 image tokens."
+  },
+  "generation": {
+    "requested": {
+      "do_sample": false,
+      "temperature": 0.0,
+      "top_p": null,
+      "top_k": null,
+      "max_new_tokens": 8192,
+      "repetition_penalty": 1.0,
+      "seed": 0,
+      "stop_sequences": [],
+      "enable_thinking": false
+    },
+    "actual_backend_arguments": {
+      "max_new_tokens": 8192,
+      "repetition_penalty": 1.0,
+      "do_sample": false,
+      "temperature": null,
+      "top_p": null,
+      "top_k": null,
+      "seed": 0
+    },
+    "checkpoint_defaults_overridden": {
+      "do_sample": true,
+      "temperature": 1.0,
+      "top_k": 64,
+      "top_p": 0.95,
+      "pad_token_id": 0,
+      "bos_token_id": 2,
+      "eos_token_id": [
+        1,
+        106,
+        50
+      ],
+      "transformers_version": "5.12.1"
+    },
+    "thinking": {
+      "supported": true,
+      "enabled": false,
+      "checkpoint_default": false,
+      "reasoning_block_found": false,
+      "chat_template_arguments": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "timing": {
+    "model_load_seconds": 313.6276380098425,
+    "image_preprocessing_seconds": 0.04397657490335405,
+    "generation_seconds": 60.551122575998306,
+    "tokens_per_second": 2.2295210106230514
+  },
+  "tokens": {
+    "input": 3570,
+    "image": 1080,
+    "output": 135,
+    "max_new_tokens": 8192,
+    "stopped_on_end_of_sequence": true,
+    "truncated": false
+  },
+  "output": {
+    "raw_output_sha256": "fef136c692f147f51838e6f2227a7f2cb51a1ba79caa7cbff4f5cc4c2a9a0cd9",
+    "raw_output_chars": 280,
+    "parse_status": {
+      "json_valid": false,
+      "json_method": null,
+      "markdown_sections_found": [
+        "verbatim_transcription"
+      ],
+      "missing_sections": [
+        "document_overview",
+        "structured_extraction",
+        "uncertainty_register",
+        "final_validation"
+      ],
+      "missing_categories": [
+        "chief_complaints",
+        "clinical_history",
+        "conditions_diagnoses",
+        "clinical_observations",
+        "measurements_vital_signs",
+        "medication_instructions",
+        "medications",
+        "investigations_tests",
+        "advice_counselling",
+        "follow_up_referral",
+        "other_unclassified"
+      ],
+      "method": "markdown_sections",
+      "structured_parse_successful": true
+    }
+  },
+  "memory": {
+    "unified_memory": true,
+    "before_load": {
+      "label": "before_load",
+      "time": 1795166417.6853783,
+      "system_total_bytes": 128457162752,
+      "system_available_bytes": 118427381760,
+      "process_rss_bytes": 692883456,
+      "cuda_free_bytes": 112141041664,
+      "cuda_total_bytes": 128457162752,
+      "cuda_used_bytes": 16316121088,
+      "torch_allocated_bytes": 0,
+      "torch_reserved_bytes": 0,
+      "torch_max_allocated_bytes": 0
+    },
+    "load": {
+      "unified_memory": true,
+      "primary_peak_bytes": 116097601536,
+      "primary_peak_basis": "largest drop in system available memory (unified memory)",
+      "peak_torch_allocated_bytes": 62546260992,
+      "peak_torch_reserved_bytes": 62551752704,
+      "peak_device_used_bytes_all_processes": 127809646592,
+      "peak_process_rss_bytes": 55565033472,
+      "min_system_available_bytes": 2329780224,
+      "max_system_available_drop_bytes": 116097601536,
+      "baseline": {
+        "label": "baseline",
+        "time": 1795166417.6858497,
+        "system_total_bytes": 128457162752,
+        "system_available_bytes": 118427381760,
+        "process_rss_bytes": 692953088,
+        "cuda_free_bytes": 112141041664,
+        "cuda_total_bytes": 128457162752,
+        "cuda_used_bytes": 16316121088,
+        "torch_allocated_bytes": 0,
+        "torch_reserved_bytes": 0,
+        "torch_max_allocated_bytes": 0
+      },
+      "end": {
+        "label": "end",
+        "time": 1795166732.3553863,
+        "system_total_bytes": 128457162752,
+        "system_available_bytes": 57569636352,
+        "process_rss_bytes": 97714176,
+        "cuda_free_bytes": 55589908480,
+        "cuda_total_bytes": 128457162752,
+        "cuda_used_bytes": 72867254272,
+        "torch_allocated_bytes": 62546260992,
+        "torch_reserved_bytes": 62551752704,
+        "torch_max_allocated_bytes": 62546260992
+      },
+      "samples": 1222,
+      "sample_interval_s": 0.25
+    },
+    "inference": {
+      "unified_memory": true,
+      "primary_peak_bytes": 51564544,
+      "primary_peak_basis": "largest drop in system available memory (unified memory)",
+      "peak_torch_allocated_bytes": 66711163392,
+      "peak_torch_reserved_bytes": 67767369728,
+      "peak_device_used_bytes_all_processes": 78628352000,
+      "peak_process_rss_bytes": 1377849344,
+      "min_system_available_bytes": 50918719488,
+      "max_system_available_drop_bytes": 51564544,
+      "baseline": {
+        "label": "baseline",
+        "time": 1795166932.6450217,
+        "system_total_bytes": 128457162752,
+        "system_available_bytes": 50970284032,
+        "process_rss_bytes": 1375182848,
+        "cuda_free_bytes": 49885093888,
+        "cuda_total_bytes": 128457162752,
+        "cuda_used_bytes": 78572068864,
+        "torch_allocated_bytes": 62579815424,
+        "torch_reserved_bytes": 67767369728,
+        "torch_max_allocated_bytes": 66729080832
+      },
+      "end": {
+        "label": "end",
+        "time": 1795166993.2560594,
+        "system_total_bytes": 128457162752,
+        "system_available_bytes": 50931048448,
+        "process_rss_bytes": 1377849344,
+        "cuda_free_bytes": 49840807936,
+        "cuda_total_bytes": 128457162752,
+        "cuda_used_bytes": 78616354816,
+        "torch_allocated_bytes": 62579815424,
+        "torch_reserved_bytes": 67767369728,
+        "torch_max_allocated_bytes": 66711163392
+      },
+      "samples": 242,
+      "sample_interval_s": 0.25
+    },
+    "image_preprocessing": {
+      "process_rss_delta_bytes": 573440,
+      "torch_allocated_delta_bytes": 15730176,
+      "note": "memory added by image preprocessing and by moving the processed inputs to the device"
+    },
+    "after_unload": {
+      "label": "after_unload",
+      "time": 1795167283.8660433,
+      "system_total_bytes": 128457162752,
+      "system_available_bytes": 119085740032,
+      "process_rss_bytes": 1629876224,
+      "cuda_free_bytes": 117919588352,
+      "cuda_total_bytes": 128457162752,
+      "cuda_used_bytes": 10537574400,
+      "torch_allocated_bytes": 33554432,
+      "torch_reserved_bytes": 33554432,
+      "torch_max_allocated_bytes": 66729080832
+    },
+    "after_unload_check": {
+      "verified": true,
+      "residual_bytes": -658358272,
+      "tolerance_bytes": 4294967296,
+      "basis": "system available bytes"
+    }
+  },
+  "environment": {
+    "gpu_name": "NVIDIA GB10",
+    "gpu_count_visible": 1,
+    "gpu_compute_capability": "12.1",
+    "gpu_total_memory_bytes": 128457162752,
+    "is_gb10": true,
+    "unified_memory": true,
+    "cpu_architecture": "aarch64",
+    "cpu_model": "Cortex-A725",
+    "system_memory_total_bytes": 128457162752,
+    "os": "Ubuntu 24.04.3 LTS",
+    "kernel": "6.14.0-1015-nvidia",
+    "python_version": "3.10.19",
+    "torch_version": "2.14.1+cu130",
+    "cuda_version": "13.0",
+    "nvidia_driver_version": "580.95.05",
+    "slurm_job_id": null,
+    "node": null,
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.12.1",
+      "accelerate": "1.15.0",
+      "bitsandbytes": null,
+      "huggingface_hub": "1.33.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.22.2",
+      "pillow": "12.3.0",
+      "pypdfium2": "5.15.2",
+      "numpy": "2.2.6"
+    }
+  },
+  "errors": [],
+  "warnings": [],
+  "requested_precision": "bf16"
+}

@@ -1,0 +1,56 @@
+{
+  "parser": {
+    "name": "rxbench.inference.output_parser",
+    "version": 2,
+    "note": "Deterministic rule-based parse of the raw output. No model was used and no content was corrected, completed or added."
+  },
+  "reasoning_block_present": false,
+  "reasoning_block_chars": 0,
+  "verbatim_transcription": "MBC\n(8/5/3)\n(Bone / Lung / Liver)\n\nDiagnosis: 2D Echo - N\n\nMedicine Prescribed: Plan:-\n- G# (P+H)\n- Inj Xgeva - alt 1\n(120)\n\nAdvice Prescribed: Adv on Dis\n- HMW - TDS\n- Cloen - TDS\n- T. Dexa (4) - BD D2-D4\n- T. Ondem (4) - BD D2-D4\n- T. Ultracet = BD x 5 days\n\nFollow up Date:\n\nAdv\n✓ 1 CBC\n2 Give G (P+H) on\n10/2/21\n\n3 R/S on 3/3/21 c̄ CBC\nfor C2\n\n[SIGNATURE]",
+  "parse_status": {
+    "json_valid": false,
+    "json_method": null,
+    "markdown_sections_found": [
+      "verbatim_transcription"
+    ],
+    "missing_sections": [
+      "document_overview",
+      "structured_extraction",
+      "uncertainty_register",
+      "final_validation"
+    ],
+    "missing_categories": [
+      "chief_complaints",
+      "clinical_history",
+      "conditions_diagnoses",
+      "clinical_observations",
+      "measurements_vital_signs",
+      "medication_instructions",
+      "medications",
+      "investigations_tests",
+      "advice_counselling",
+      "follow_up_referral",
+      "other_unclassified"
+    ],
+    "method": "markdown_sections",
+    "structured_parse_successful": true
+  },
+  "uncertainty_markers": {
+    "in_transcription": {
+      "illegible": 0,
+      "partially_legible": 0,
+      "uncertain": 0,
+      "crossed_out": 0,
+      "overwritten": 0,
+      "handwriting_unclear": 0
+    },
+    "in_whole_output": {
+      "illegible": 0,
+      "partially_legible": 0,
+      "uncertain": 0,
+      "crossed_out": 0,
+      "overwritten": 0,
+      "handwriting_unclear": 0
+    }
+  }
+}

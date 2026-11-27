@@ -1,0 +1,10 @@
+[project]
+name = "rxbench"
+version = "0.1.0"
+description = "Zero-shot transcription of handwritten medical prescriptions with Gemma 4"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
