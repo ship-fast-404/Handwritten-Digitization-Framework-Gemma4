@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source .venv/bin/activate
-export RXBENCH_CONFIG=${RXBENCH_CONFIG:-config_verbatim10_v2.yaml}
+export RXBENCH_CONFIG=${RXBENCH_CONFIG:-config.yaml}
 TAG=${RUN_TAG:-verbatim_gemma4_31b}
 mkdir -p logs
 echo "=== $(date -Is) start gemma4_31b on $1"

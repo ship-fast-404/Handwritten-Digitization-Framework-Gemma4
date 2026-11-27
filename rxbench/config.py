@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULTS: dict[str, Any] = {
     "paths": {
         "experiments_dir": "experiments",
-        "prompt_file": "prompts/verbatim_transcription_prompt_v2.txt",
+        "prompt_file": "prompts/model_prompt.txt",
         "annotations_dir": "annotations",
         "state_dir": ".state",
         "log_dir": "logs",

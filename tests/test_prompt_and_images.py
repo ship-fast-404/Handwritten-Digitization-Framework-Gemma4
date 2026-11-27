@@ -11,13 +11,13 @@ from tests.conftest import image_bytes, make_image
 
 # ---------------------------------------------------------------- the prompt
 
-# SHA-256 of prompts/verbatim_transcription_prompt_v2.txt, as recorded in every experiment under results/.
+# SHA-256 of prompts/model_prompt.txt, as recorded in the metadata of every page under results/.
 PROMPT_SHA256 = "3eeeae75ece09509db9e2df8e2a785f3922d4b340848b487d6715355f62936ea"
 
 
 def test_prompt_is_complete_and_unmodified(ctx):
     p = load_prompt(ctx.prompt_path)
-    assert ctx.prompt_path.name == "verbatim_transcription_prompt_v2.txt"
+    assert ctx.prompt_path.name == "model_prompt.txt"
     assert p.sha256 == hashlib.sha256(ctx.prompt_path.read_bytes()).hexdigest() == PROMPT_SHA256
     assert p.text == ctx.prompt_path.read_bytes().decode("utf-8")           # no stripping or rewriting
     assert p.text.startswith("# VERBATIM PROMPT: ZERO-SHOT MEDICAL PRESCRIPTION AND OPD NOTE TRANSCRIPTION")
