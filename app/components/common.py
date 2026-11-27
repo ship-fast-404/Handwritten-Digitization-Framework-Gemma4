@@ -9,7 +9,6 @@ import streamlit as st
 
 from rxbench.context import AppContext, build_context
 from rxbench.hardware.detect import detect_all
-from rxbench.inference.output_parser import CATEGORY_DISPLAY_ORDER, CATEGORY_LABELS
 from rxbench.storage.experiment_manager import Experiment
 
 STATUS_TEXT = {
@@ -19,7 +18,7 @@ STATUS_TEXT = {
     "failed_inference": "FAILED: inference error",
     "model_not_available_locally": "NOT RUN: model is not downloaded",
 }
-INDEPENDENCE_NOTICE = ("Every selected model processes the same original image and the same master prompt "
+INDEPENDENCE_NOTICE = ("Every selected model processes the same original image and the same prompt "
                        "independently. Models never see each other's output, and outputs are never merged, "
                        "corrected or ranked automatically.")
 
@@ -113,6 +112,3 @@ def status_line(meta: dict[str, Any]) -> None:
     for warning in meta.get("warnings") or []:
         st.warning(warning)
 
-
-def category_order() -> list[tuple[str, str]]:
-    return [(k, CATEGORY_LABELS[k]) for k in CATEGORY_DISPLAY_ORDER]

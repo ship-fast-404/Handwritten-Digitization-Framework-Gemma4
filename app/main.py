@@ -1,4 +1,4 @@
-"""Prescription VLM zero-shot baseline: research interface.
+"""Handwritten prescription transcription with Gemma 4: interface.
 
 Start with:   streamlit run app/main.py
 Everything runs locally; the interface makes no network requests of its own.
@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
-st.set_page_config(page_title="Prescription VLM baseline", layout="wide")
+st.set_page_config(page_title="Prescription transcription with Gemma 4", layout="wide")
 
 PAGES = Path(__file__).parent / "pages"
 navigation = st.navigation({
@@ -25,15 +25,10 @@ navigation = st.navigation({
     "Experiments": [
         st.Page(PAGES / "new_experiment.py", title="3. New experiment"),
         st.Page(PAGES / "results.py", title="4. Results"),
-        st.Page(PAGES / "comparison.py", title="5. Comparison"),
-        st.Page(PAGES / "history.py", title="6. Experiment history"),
-    ],
-    "Ground truth": [
-        st.Page(PAGES / "annotation.py", title="7. Annotation"),
-        st.Page(PAGES / "evaluation.py", title="8. Evaluation"),
+        st.Page(PAGES / "history.py", title="5. Experiment history"),
     ],
 })
 with st.sidebar:
-    st.caption("Zero-shot baseline: original image + fixed master prompt, one model at a time. "
-               "No OCR, retrieval, catalogue, model collaboration or automatic correction.")
+    st.caption("Zero-shot: original image + fixed prompt. "
+               "No OCR, retrieval, catalogue or automatic correction.")
 navigation.run()

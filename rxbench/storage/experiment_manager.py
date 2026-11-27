@@ -5,15 +5,12 @@
             experiment.json
             input/original_prescription.<ext>      exact uploaded bytes
             input/page_0003.png                    only for PDFs: the rendered page
-            prompt/master_prompt_snapshot.txt      exact prompt bytes
+            prompt/prompt_snapshot.txt             exact prompt bytes
             prompt/prompt_hash.txt
             <model_key>/raw_output.txt             authoritative record
             <model_key>/raw_output_with_special_tokens.txt
-            <model_key>/structured_output.json
             <model_key>/metadata.json
             <model_key>/history/<timestamp>/...    earlier runs, never deleted by a rerun
-            comparison/comparison_report.{json,md}
-            evaluation/...
         _batches/BATCH_*.json
 
 Everything stays on the local file system.
@@ -35,10 +32,9 @@ from ..inference.image_loader import PreparedImage
 from ..inference.prompt_loader import PromptRecord, prompt_from_bytes
 
 EXP_PATTERN = re.compile(r"^EXP_(\d{4,})$")
-RESERVED_DIRS = {"input", "prompt", "comparison", "evaluation"}
+RESERVED_DIRS = {"input", "prompt"}
 RAW_FILE = "raw_output.txt"
 RAW_SPECIAL_FILE = "raw_output_with_special_tokens.txt"
-STRUCTURED_FILE = "structured_output.json"
 METADATA_FILE = "metadata.json"
 
 
@@ -141,7 +137,7 @@ class ExperimentManager:
 
         prepared = image_loader.prepare_image_from_bytes((path / "input" / model_input_file).read_bytes(),
                                                          apply_exif_orientation)
-        (path / "prompt" / "master_prompt_snapshot.txt").write_bytes(prompt.raw_bytes)
+        (path / "prompt" / "prompt_snapshot.txt").write_bytes(prompt.raw_bytes)
         write_text_exact(path / "prompt" / "prompt_hash.txt", prompt.sha256 + "\n")
 
         record = {
@@ -193,8 +189,8 @@ class ExperimentManager:
 
     def load_prompt(self, exp: Experiment) -> PromptRecord:
         """Read the prompt snapshot and check it against the recorded hash."""
-        raw = (exp.path / "prompt" / "master_prompt_snapshot.txt").read_bytes()
-        record = prompt_from_bytes(raw, source=f"{exp.exp_id}/prompt/master_prompt_snapshot.txt")
+        raw = (exp.path / "prompt" / "prompt_snapshot.txt").read_bytes()
+        record = prompt_from_bytes(raw, source=f"{exp.exp_id}/prompt/prompt_snapshot.txt")
         if record.sha256 != exp.record["prompt"]["sha256"]:
             raise ValueError(f"{exp.exp_id}: prompt snapshot does not match its recorded hash")
         return record
@@ -217,7 +213,7 @@ class ExperimentManager:
                       if p.is_dir() and p.name not in RESERVED_DIRS and (p / METADATA_FILE).exists())
 
     def _archive_existing(self, mdir: Path) -> str | None:
-        files = [mdir / n for n in (RAW_FILE, RAW_SPECIAL_FILE, STRUCTURED_FILE, METADATA_FILE)
+        files = [mdir / n for n in (RAW_FILE, RAW_SPECIAL_FILE, METADATA_FILE)
                  if (mdir / n).exists()]
         if not files:
             return None
@@ -229,8 +225,7 @@ class ExperimentManager:
         return stamp
 
     def save_model_run(self, exp: Experiment, model_key: str, *, metadata: dict[str, Any],
-                       raw_text: str | None = None, raw_text_with_special_tokens: str | None = None,
-                       structured: dict[str, Any] | None = None) -> Path:
+                       raw_text: str | None = None, raw_text_with_special_tokens: str | None = None) -> Path:
         """Write one model's result. A previous result is moved to history/, not overwritten."""
         mdir = self.model_dir(exp, model_key)
         mdir.mkdir(exist_ok=True)
@@ -241,8 +236,6 @@ class ExperimentManager:
             write_text_exact(mdir / RAW_FILE, raw_text)
         if raw_text_with_special_tokens is not None:
             write_text_exact(mdir / RAW_SPECIAL_FILE, raw_text_with_special_tokens)
-        if structured is not None:
-            write_json(mdir / STRUCTURED_FILE, structured)
         write_json(mdir / METADATA_FILE, metadata)
         return mdir
 
@@ -256,15 +249,13 @@ class ExperimentManager:
     def load_model_run(self, exp: Experiment, model_key: str) -> dict[str, Any]:
         mdir = self.model_dir(exp, model_key)
         out: dict[str, Any] = {"model_key": model_key, "dir": mdir, "metadata": None, "raw_text": None,
-                               "raw_text_with_special_tokens": None, "structured": None}
+                               "raw_text_with_special_tokens": None}
         if (mdir / METADATA_FILE).exists():
             out["metadata"] = read_json(mdir / METADATA_FILE)
         if (mdir / RAW_FILE).exists():
             out["raw_text"] = read_text_exact(mdir / RAW_FILE)
         if (mdir / RAW_SPECIAL_FILE).exists():
             out["raw_text_with_special_tokens"] = read_text_exact(mdir / RAW_SPECIAL_FILE)
-        if (mdir / STRUCTURED_FILE).exists():
-            out["structured"] = read_json(mdir / STRUCTURED_FILE)
         return out
 
     def history(self, exp: Experiment, model_key: str) -> list[str]:

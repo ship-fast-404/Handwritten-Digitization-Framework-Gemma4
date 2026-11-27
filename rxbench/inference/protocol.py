@@ -1,15 +1,13 @@
 """The zero-shot protocol as one call, shared by the command line and the interface.
 
-1. Store the original document and the exact master prompt (one experiment per page).
-2. Run each selected model, sequentially and independently, on the stored page and prompt.
-3. Write a comparison of the outputs (differences only; nothing is merged or chosen).
+1. Store the original document and the exact prompt (one experiment per page).
+2. Run the selected model on the stored page and prompt.
 """
 from __future__ import annotations
 
 from typing import Any, Callable
 
 from ..context import AppContext
-from ..evaluation.comparison import write_comparison
 from ..storage.experiment_manager import Experiment
 from . import image_loader
 from .engine import InferenceEngine
@@ -37,11 +35,8 @@ def run_models(ctx: AppContext, exp_ids: list[str], model_keys: list[str], gen: 
                batch_id: str | None = None, progress: Callable[[str, dict[str, Any]], None] | None = None,
                skip_completed: bool = False, hardware_report: dict[str, Any] | None = None) -> dict[str, Any]:
     engine = InferenceEngine(ctx.cfg, ctx.registry, ctx.manager, ctx.downloads, hardware_report)
-    batch = engine.run(exp_ids, model_keys, gen, batch_id=batch_id, progress=progress,
-                       skip_completed=skip_completed)
-    for exp_id in exp_ids:
-        write_comparison(ctx.manager, ctx.manager.get(exp_id))
-    return batch
+    return engine.run(exp_ids, model_keys, gen, batch_id=batch_id, progress=progress,
+                      skip_completed=skip_completed)
 
 
 def run_protocol(ctx: AppContext, files: list[tuple[str, bytes]], model_keys: list[str], gen: GenerationConfig,
@@ -53,7 +48,7 @@ def run_protocol(ctx: AppContext, files: list[tuple[str, bytes]], model_keys: li
     # still stores whether the rule was present (prompt.has_printed_text_exclusion).
     required = (ctx.cfg.get("prompt") or {}).get("require_printed_text_exclusion", True)
     if required and not prompt.has_printed_text_exclusion:
-        raise ValueError("The master prompt does not contain the printed / pre-filled text exclusion rule; "
+        raise ValueError("The prompt does not contain the printed / pre-filled text exclusion rule; "
                          "refusing to start an experiment with it.")
     batch_id = ctx.manager.new_batch_id()
     exp_ids: list[str] = []

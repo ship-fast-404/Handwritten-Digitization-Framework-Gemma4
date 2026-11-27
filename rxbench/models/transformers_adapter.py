@@ -203,7 +203,7 @@ class TransformersVLMAdapter(BaseVLMAdapter):
 
     # ------------------------------------------------------------------ inputs
     def prepare_messages(self, image: Image.Image, prompt_text: str) -> list[dict[str, Any]]:
-        """One user turn: the page first, then the complete master prompt. No system prompt."""
+        """One user turn: the page first, then the complete prompt. No system prompt."""
         return [{"role": "user", "content": [{"type": "image", "image": image},
                                              {"type": "text", "text": prompt_text}]}]
 

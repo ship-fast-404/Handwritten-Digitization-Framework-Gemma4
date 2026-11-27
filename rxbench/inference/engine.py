@@ -3,7 +3,7 @@
 For each selected model, in turn:
 
     record memory -> load -> for every experiment: run, save raw output,
-    parse, save metadata -> unload -> release -> verify memory
+    save metadata -> unload -> release -> verify memory
 
 Models never see each other's output: each run reads only the experiment's
 stored page and prompt snapshot. One model failing (to load or on one page)
@@ -22,7 +22,6 @@ from ..models.registry import ModelRegistry
 from ..storage import metadata as md
 from ..storage.experiment_manager import ExperimentManager, utc_now
 from .generation import GenerationConfig
-from .output_parser import parse_output
 from .runtime_metadata import environment_record
 
 log = get_logger()
@@ -162,13 +161,6 @@ class InferenceEngine:
                     if result.prompt_sha256 != prompt.sha256:
                         warnings.append("PROTOCOL WARNING: the prompt given to the model differs from the "
                                         "experiment's prompt snapshot.")
-                    structured = parse_output(result.answer_text if result.answer_text is not None
-                                              else result.raw_text)
-                    if structured.get("reasoning_block_present") and not result.thinking.get("enabled"):
-                        warnings.append(
-                            "The model produced a reasoning block although reasoning mode was not requested. "
-                            "It is kept in the raw output and left out of the structured parse; it also "
-                            "consumed part of the output-token limit.")
                     status = md.STATUS_TRUNCATED if result.truncated else md.STATUS_COMPLETE
                     memory = {"unified_memory": self.unified_memory, "before_load": before_load,
                               "load": load_memory, "inference": inference_memory,
@@ -178,12 +170,11 @@ class InferenceEngine:
                         experiment=exp.record, model=spec.to_dict(), status=status,
                         generation_config=gen.to_dict(), hardware=self.environment, batch_id=batch_id,
                         started_at=run_started, finished_at=utc_now(), result=result.to_dict(),
-                        runtime=runtime, memory=memory, parse_status=structured["parse_status"],
+                        runtime=runtime, memory=memory,
                         warnings=warnings, is_mock=spec.is_mock)
                     meta["requested_precision"] = precision
                     self.manager.save_model_run(exp, spec.key, metadata=meta, raw_text=result.raw_text,
-                                                raw_text_with_special_tokens=result.raw_text_with_special_tokens,
-                                                structured=structured)
+                                                raw_text_with_special_tokens=result.raw_text_with_special_tokens)
                     rec["runs"][exp.exp_id] = status
                     log.info("run saved exp=%s model=%s image=%s status=%s out_tokens=%s seconds=%.1f",
                              exp.exp_id, spec.key, short_hash(exp.record["input"]["original_sha256"]), status,

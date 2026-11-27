@@ -239,79 +239,6 @@ def cmd_list(args) -> int:
     return 0
 
 
-def cmd_compare(args) -> int:
-    ctx = _ctx(args)
-    from .evaluation.comparison import render_markdown, write_comparison
-    ids = ctx.manager.list_ids() if args.experiments == ["all"] else args.experiments
-    for exp_id in ids:
-        report = write_comparison(ctx.manager, ctx.manager.get(exp_id))
-        if len(ids) == 1:
-            print(render_markdown(report))
-        else:
-            print(f"{exp_id}: differing sections: {report['disagreements']}")
-    return 0
-
-
-def cmd_reparse(args) -> int:
-    """Rebuild structured_output.json from the stored raw output (the raw output is not touched)."""
-    ctx = _ctx(args)
-    from .evaluation.comparison import write_comparison
-    from .inference.output_parser import parse_output
-    from .storage.experiment_manager import STRUCTURED_FILE, utc_now, write_json
-    ids = ctx.manager.list_ids() if args.experiments == ["all"] else args.experiments
-    for exp_id in ids:
-        exp = ctx.manager.get(exp_id)
-        for key in ctx.manager.model_keys(exp):
-            run = ctx.manager.load_model_run(exp, key)
-            if run["raw_text"] is None:
-                continue
-            structured = parse_output(run["raw_text"])
-            write_json(run["dir"] / STRUCTURED_FILE, structured)
-            output = dict((run["metadata"] or {}).get("output") or {})
-            output.update(parse_status=structured["parse_status"], reparsed_at=utc_now(),
-                          parser_version=structured["parser"]["version"])
-            ctx.manager.update_metadata(exp, key, {"output": output})
-            print(f"{exp_id} {key}: {structured['parse_status']['method']} "
-                  f"(missing sections: {structured['parse_status']['missing_sections'] or 'none'})")
-        write_comparison(ctx.manager, exp)
-    return 0
-
-
-def cmd_annotation_template(args) -> int:
-    ctx = _ctx(args)
-    from .evaluation.annotation import empty_annotation, empty_region
-    exp = ctx.manager.get(args.experiment)
-    ann = empty_annotation(exp.record["input"]["original_sha256"], exp.record["input"]["original_filename"])
-    ann["regions"] = [empty_region(1)]
-    out = Path(args.out) if args.out else ctx.annotations_dir / f"{ann['image_sha256']}.json"
-    if out.exists() and not args.force:
-        print(f"{out} already exists (use --force to overwrite)", file=sys.stderr)
-        return 1
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(ann, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Blank annotation written to {out}. It contains no model output; fill it in from the image.")
-    return 0
-
-
-def cmd_evaluate(args) -> int:
-    ctx = _ctx(args)
-    from .evaluation.evaluate import AnnotationError, evaluate_experiment, render_markdown
-    exp = ctx.manager.get(args.experiment)
-    path = Path(args.annotation) if args.annotation else ctx.annotations_dir / f"{exp.record['input']['original_sha256']}.json"
-    if not path.exists():
-        print(f"No annotation found at {path}. Create one with: python -m rxbench annotation-template {exp.exp_id}",
-              file=sys.stderr)
-        return 1
-    try:
-        report = evaluate_experiment(ctx.manager, exp, json.loads(path.read_text(encoding="utf-8")),
-                                     allow_unverified=args.allow_unverified)
-    except AnnotationError as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        return 1
-    print(render_markdown(report))
-    return 0
-
-
 def cmd_report(args) -> int:
     ctx = _ctx(args)
     from .storage.export import collect_metadata, runtime_report_markdown
@@ -433,26 +360,6 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("list", help="list experiments")
     p.set_defaults(func=cmd_list)
-
-    p = sub.add_parser("compare", help="write the comparison report for experiments")
-    p.add_argument("experiments", nargs="+", help="experiment ids, or 'all'")
-    p.set_defaults(func=cmd_compare)
-
-    p = sub.add_parser("reparse", help="rebuild structured_output.json from stored raw outputs (no inference)")
-    p.add_argument("experiments", nargs="+", help="experiment ids, or 'all'")
-    p.set_defaults(func=cmd_reparse)
-
-    p = sub.add_parser("annotation-template", help="write a blank ground-truth annotation for an experiment's image")
-    p.add_argument("experiment")
-    p.add_argument("--out")
-    p.add_argument("--force", action="store_true")
-    p.set_defaults(func=cmd_annotation_template)
-
-    p = sub.add_parser("evaluate", help="evaluate an experiment against a human-verified annotation")
-    p.add_argument("experiment")
-    p.add_argument("--annotation")
-    p.add_argument("--allow-unverified", action="store_true", help="provisional run on an unverified annotation")
-    p.set_defaults(func=cmd_evaluate)
 
     p = sub.add_parser("report", help="memory and inference-time report from stored metadata")
     p.add_argument("--batch")

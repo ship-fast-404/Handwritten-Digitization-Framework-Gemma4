@@ -30,16 +30,70 @@ rxbench/                 the framework
 ├── models/              the model registry and the Gemma 4 adapter
 ├── storage/             one folder per page
 ├── hardware/            machine and memory checks
-├── evaluation/          CER, WER and other metrics
 └── cli.py               the commands
 app/                     Streamlit interface
 prompts/                 model_prompt.txt
 config.yaml              settings
 model_registry.yaml      the model and its pinned revision
-scripts/                 run_verbatim_gemma4.sh: run a folder of images
+scripts/                 run_verbatim_gemma4.sh
 tests/
 results/                 10 pages: the input image and Gemma 4's output
 └── EXP_0001/
     ├── input/original_prescription.jpg
     └── gemma4_31b/raw_output.txt, metadata.json
 ```
+
+## Run it on your own data
+
+Set up once. PyTorch must be the CUDA build for your machine.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install torch torchvision --index-url <PyTorch wheel index for your machine>
+pip install -r requirements.txt
+python -m rxbench models download gemma4_31b     # 63 GB, asks before it starts
+```
+
+Run a folder of images:
+
+```bash
+python -m rxbench run --input-dir /path/to/images
+```
+
+On a machine where the GPU shares the system memory (NVIDIA GB10), use the script instead. It runs the
+same command, keeps the file cache from filling the memory, and writes its messages to `logs/`:
+
+```bash
+bash scripts/run_verbatim_gemma4.sh /path/to/images
+```
+
+Other commands: `python -m rxbench --help`.
+
+## Data structure
+
+**Input:** one folder of pages. File names are free. Sub-folders are not read.
+
+```
+images/
+├── note_001.jpg         .jpg, .jpeg or .png: one page per file
+├── note_002.png
+└── notes.pdf            a PDF gives one page per PDF page
+```
+
+**Output:** written to `experiments/`, one folder per page, numbered in file-name order.
+
+```
+experiments/
+├── EXP_0001/
+│   ├── experiment.json                  the file name and fingerprints of the image and the prompt
+│   ├── input/original_prescription.jpg  the image as given
+│   ├── prompt/prompt_snapshot.txt       the prompt as sent
+│   └── gemma4_31b/
+│       ├── raw_output.txt               the transcription
+│       ├── raw_output_with_special_tokens.txt
+│       └── metadata.json                settings, timing, memory
+├── EXP_0002/ …
+└── _batches/BATCH_<date>_<time>.json    one record per run
+```
+
+`experiments/` is git-ignored. To write somewhere else, change `paths.experiments_dir` in `config.yaml`.

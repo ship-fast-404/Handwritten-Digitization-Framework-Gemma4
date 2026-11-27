@@ -49,10 +49,7 @@ def _model_tab(ctx, exp, key: str) -> None:
     c.metric("Output tokens", tokens.get("output") if tokens.get("output") is not None else "n/a")
     d.metric("Peak memory (inference)", common.gb(((meta.get("memory") or {}).get("inference") or {}).get("primary_peak_bytes")))
 
-    structured = run["structured"] or {}
-    parse = structured.get("parse_status") or {}
-    raw_tab, struct_tab, unc_tab, mem_tab, cfg_tab = st.tabs(
-        ["Raw output", "Structured clinical extraction", "Uncertainty register", "Time and memory", "Model configuration"])
+    raw_tab, mem_tab, cfg_tab = st.tabs(["Raw output", "Time and memory", "Model configuration"])
 
     with raw_tab:
         if run["raw_text"] is None:
@@ -62,51 +59,7 @@ def _model_tab(ctx, exp, key: str) -> None:
                        f"SHA-256 `{(meta.get('output') or {}).get('raw_output_sha256')}`")
             st.download_button("Download raw_output.txt", run["raw_text"].encode("utf-8"),
                                file_name=f"{exp.exp_id}_{key}_raw_output.txt", key=f"dl_raw_{key}")
-            transcription = structured.get("verbatim_transcription")
-            if isinstance(transcription, str):
-                st.markdown("**Verbatim transcription (section B, as located in the raw output)**")
-                st.code(transcription, language=None)
-            st.markdown("**Complete raw output**")
             st.code(run["raw_text"], language=None)
-
-    with struct_tab:
-        if not parse.get("structured_parse_successful"):
-            st.warning("Structured parsing was unsuccessful: the output is neither valid JSON nor in the section "
-                       "layout the prompt asks for. The raw output is unchanged and shown in the first tab. "
-                       "No model is used to repair it.")
-        else:
-            st.caption(f"Located by fixed rules ({parse.get('method')}); nothing is corrected or added. "
-                       + (f"Sections not found: {', '.join(parse['missing_sections'])}. " if parse.get("missing_sections") else ""))
-            if structured.get("json") is not None:
-                st.json(structured["json"])
-            overview = structured.get("document_overview")
-            if overview:
-                st.markdown("**Document overview**")
-                st.dataframe([{"field": k, "value": v} for k, v in overview.items()], hide_index=True)
-            extraction = structured.get("structured_extraction") or {}
-            for cat, label in common.category_order():
-                items = extraction.get(cat)
-                st.markdown(f"**{label}**")
-                if items is None:
-                    st.caption("Section not found in the output.")
-                elif not items:
-                    st.caption("No items.")
-                else:
-                    st.dataframe(items, hide_index=True)
-
-    with unc_tab:
-        register = structured.get("uncertainty_register")
-        markers = (structured.get("uncertainty_markers") or {}).get("in_transcription")
-        if markers is not None:
-            st.markdown("**Uncertainty markers in the transcription**")
-            st.dataframe([{"marker": k.replace("_", " "), "count": v} for k, v in markers.items()], hide_index=True)
-        if not register:
-            st.info("No uncertainty register was located in the output.")
-        else:
-            if register.get("items"):
-                st.dataframe(register["items"], hide_index=True)
-            st.markdown("**Register as written by the model**")
-            st.code(register.get("text") or "", language=None)
 
     with mem_tab:
         st.dataframe(_memory_rows(meta), hide_index=True)

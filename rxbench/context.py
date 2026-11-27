@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .config import PROJECT_ROOT, load_config, resolve_path
+from .config import load_config, resolve_path
 from .logging_utils import add_file_log
 from .models.download_manager import DownloadManager
 from .models.mock import mock_spec
@@ -21,7 +21,6 @@ class AppContext:
     downloads: DownloadManager
     manager: ExperimentManager
     prompt_path: Path
-    annotations_dir: Path
 
     def resolve_models(self, selection: str | list[str] | None) -> list[str]:
         """'primary', 'optional', 'all', or comma-separated keys -> list of registered keys."""
@@ -56,5 +55,4 @@ def build_context(config_path: str | None = None, enable_mock: bool | None = Non
         downloads=DownloadManager(resolve_path(cfg, "state_dir"), resolve_path(cfg, "hf_cache_dir")),
         manager=ExperimentManager(resolve_path(cfg, "experiments_dir")),
         prompt_path=resolve_path(cfg, "prompt_file"),
-        annotations_dir=resolve_path(cfg, "annotations_dir") or PROJECT_ROOT / "annotations",
     )

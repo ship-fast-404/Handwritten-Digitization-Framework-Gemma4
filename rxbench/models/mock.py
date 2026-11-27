@@ -1,6 +1,6 @@
 """Mock adapter: a software test double, NOT a model.
 
-It exists so the storage, engine, parsing, comparison and interface code can be
+It exists so the storage, engine and interface code can be
 tested without model weights. Every result it produces is marked `is_mock` in
 metadata.json and labelled as mock in the interface and reports. Its text is
 canned; it does not read the image and says nothing about any real model.
@@ -20,75 +20,14 @@ MOCK_BANNER = "MOCK OUTPUT - software test double, not produced by any model."
 
 _TEMPLATE = """{banner}
 
-## A. Document overview
-
-- Document type: Mock prescription
-- Language: English
-- Pre-existing printed or pre-filled content present: Yes
-- Handwritten content present: Yes
-- Number of identifiable handwritten regions: 2
-- Overall legibility: Moderate
-- Layout observations: mock variant {variant}; input pixels {pixel_hash}
-- Any uncertain handwritten/printed distinction: None
-
-## B. Verbatim transcription
+## Verbatim transcription
 
 T. Mockamol {strength}  1-0-1 x 5 days
 Syp Testex 5 ml [UNCERTAIN: "TDS" / "BD"]
 [ILLEGIBLE]
 Review after 7 days
 
-## C. Structured clinical extraction
-
-### Chief complaints
-- Original text: None
-
-### Medications
-- Original medicine text: T. Mockamol {strength}
-- Possible medicine name, if uncertain:
-- Strength: {strength}
-- Formulation: T.
-- Route:
-- Source region: R1
-- Evidence level: EXPLICIT
-
-- Original medicine text: Syp Testex 5 ml
-- Possible medicine name, if uncertain: Testex
-- Strength: 5 ml
-- Formulation: Syp
-- Route:
-- Source region: R1
-- Evidence level: CONTEXTUALLY SUPPORTED
-
-### Medication instructions
-- Original instruction: 1-0-1 x 5 days
-- Dose: 1
-- Frequency: 1-0-1
-- Timing:
-- Food relationship:
-- Duration: x 5 days
-- Associated medication: T. Mockamol {strength}
-- Association evidence: same line
-- Source region: R1
-- Evidence level: EXPLICIT
-
-### Follow-up / referral
-- Original text: Review after 7 days
-- Interpreted instruction: Review in one week
-- Source region: R2
-- Evidence level: EXPLICIT
-
-## D. Uncertainty register
-
-- Visible handwritten fragment: TDS / BD
-- Possible readings: "TDS", "BD"
-- Reason for uncertainty: mock
-- Source location: Middle-left
-- Additional evidence that could help: none
-
-## E. Final validation
-
-1. All identifiable handwritten regions were considered. (mock)
+(mock variant {variant}; input pixels {pixel_hash})
 """
 
 

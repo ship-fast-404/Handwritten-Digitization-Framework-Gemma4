@@ -64,7 +64,6 @@ def flatten_metadata(meta: dict[str, Any]) -> dict[str, Any]:
         "peak_memory_basis": inference.get("primary_peak_basis") or load.get("primary_peak_basis"),
         "available_before_inference_gb": gb((inference.get("baseline") or {}).get("system_available_bytes")),
         "memory_released_after_unload": (mem.get("after_unload_check") or {}).get("verified"),
-        "structured_parse": ((meta.get("output") or {}).get("parse_status") or {}).get("method"),
         "errors": "; ".join(meta.get("errors") or []),
         "started_at": meta.get("started_at"),
     }

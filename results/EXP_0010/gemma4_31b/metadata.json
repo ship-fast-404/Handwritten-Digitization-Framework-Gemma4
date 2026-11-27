@@ -132,35 +132,7 @@
   },
   "output": {
     "raw_output_sha256": "10e03a742627dfbbccc5615a2278f6b2b2863aff077c242ca400fac967efed52",
-    "raw_output_chars": 266,
-    "parse_status": {
-      "json_valid": false,
-      "json_method": null,
-      "markdown_sections_found": [
-        "verbatim_transcription"
-      ],
-      "missing_sections": [
-        "document_overview",
-        "structured_extraction",
-        "uncertainty_register",
-        "final_validation"
-      ],
-      "missing_categories": [
-        "chief_complaints",
-        "clinical_history",
-        "conditions_diagnoses",
-        "clinical_observations",
-        "measurements_vital_signs",
-        "medication_instructions",
-        "medications",
-        "investigations_tests",
-        "advice_counselling",
-        "follow_up_referral",
-        "other_unclassified"
-      ],
-      "method": "markdown_sections",
-      "structured_parse_successful": true
-    }
+    "raw_output_chars": 266
   },
   "memory": {
     "unified_memory": true,

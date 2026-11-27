@@ -1,6 +1,5 @@
 # New runs are written here and may contain patient documents: never commit them.
 experiments/
-annotations/
 logs/
 .state/
 

@@ -24,7 +24,7 @@ def _generation_form(ctx) -> GenerationConfig | None:
     st.subheader("4. Generation configuration")
     c1, c2, c3 = st.columns(3)
     max_new = c1.number_input("Maximum new tokens", 256, 65536, int(d["max_new_tokens"]), step=1024,
-                              help="Large enough for the full structured response. A truncated response is "
+                              help="Large enough for the full response. A truncated response is "
                                    "marked incomplete and can be rerun with a higher limit.")
     sampling = c2.toggle("Sampling", value=bool(d["do_sample"]), help="Off = greedy decoding (the baseline default).")
     seed = c3.number_input("Random seed", 0, 2**31 - 1, int(d["seed"] or 0))

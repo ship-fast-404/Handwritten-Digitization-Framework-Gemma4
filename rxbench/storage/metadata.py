@@ -21,7 +21,7 @@ def build_metadata(*, experiment: dict[str, Any], model: dict[str, Any], status:
                    generation_config: dict[str, Any], hardware: dict[str, Any], batch_id: str | None,
                    started_at: str, finished_at: str, result: dict[str, Any] | None = None,
                    runtime: dict[str, Any] | None = None, memory: dict[str, Any] | None = None,
-                   parse_status: dict[str, Any] | None = None, errors: list[str] | None = None,
+                   errors: list[str] | None = None,
                    warnings: list[str] | None = None, is_mock: bool = False) -> dict[str, Any]:
     result = result or {}
     runtime = runtime or {}
@@ -85,8 +85,7 @@ def build_metadata(*, experiment: dict[str, Any], model: dict[str, Any], status:
                    "stopped_on_end_of_sequence": result.get("stopped_on_eos"),
                    "truncated": result.get("truncated")},
         "output": {"raw_output_sha256": text_sha256(raw) if raw is not None else None,
-                   "raw_output_chars": len(raw) if raw is not None else None,
-                   "parse_status": parse_status},
+                   "raw_output_chars": len(raw) if raw is not None else None},
         "memory": memory,
         "environment": hardware,
         "errors": errors or [],

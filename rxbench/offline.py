@@ -109,7 +109,7 @@ def run_offline_check(*, cfg: dict[str, Any], registry, download_manager, manage
     with NetworkGuard() as guard:
         try:
             prompt = load_prompt(prompt_path)
-            step("load_master_prompt", True, f"sha256 {prompt.sha256[:12]}")
+            step("load_prompt", True, f"sha256 {prompt.sha256[:12]}")
             # Same rule as run_protocol: the check can be switched off in the configuration for a prompt that
             # transcribes printed form text on purpose.
             rule_required = (cfg.get("prompt") or {}).get("require_printed_text_exclusion", True)
@@ -117,7 +117,7 @@ def run_offline_check(*, cfg: dict[str, Any], registry, download_manager, manage
                  "present" if prompt.has_printed_text_exclusion else "not in the prompt"
                  + ("; not required by the configuration" if not rule_required else ""))
         except Exception as exc:
-            step("load_master_prompt", False, f"{type(exc).__name__}: {exc}")
+            step("load_prompt", False, f"{type(exc).__name__}: {exc}")
             prompt = None
 
         exp = None

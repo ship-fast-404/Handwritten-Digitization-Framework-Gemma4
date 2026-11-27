@@ -158,8 +158,6 @@ def test_cli_mock_run_report_and_export(ctx, tmp_path, png_bytes, capsys):
     rows = json.loads((tmp_path / "meta.json").read_text(encoding="utf-8"))
     assert {r["model"]["key"] for r in rows} == {"mock_alpha", "mock_beta"}
     assert rows[0]["generation"]["requested"]["max_new_tokens"] == 4096
-    assert cli.main(["annotation-template", "EXP_0001"]) == 0
-    assert cli.main(["evaluate", "EXP_0001"]) == 1               # blank, unverified annotation is refused
     assert cli.main(["delete", "EXP_0001"]) == 2 and cli.main(["delete", "EXP_0001", "--yes"]) == 0
 
 

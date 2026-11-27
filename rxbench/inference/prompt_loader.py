@@ -1,4 +1,4 @@
-"""Load the master prompt exactly as stored, and fingerprint it."""
+"""Load the prompt exactly as stored, and fingerprint it."""
 from __future__ import annotations
 
 import hashlib
@@ -35,7 +35,7 @@ class PromptRecord:
 def prompt_from_bytes(raw: bytes, source: str = "<memory>") -> PromptRecord:
     """The prompt text is the UTF-8 decoding of the file bytes: no stripping, no rewriting."""
     if not raw.strip():
-        raise ValueError(f"Master prompt is empty: {source}")
+        raise ValueError(f"Prompt is empty: {source}")
     text = raw.decode("utf-8")  # raises on invalid UTF-8 rather than guessing
     return PromptRecord(text=text, raw_bytes=raw, sha256=hashlib.sha256(raw).hexdigest(), source=source)
 
@@ -43,5 +43,5 @@ def prompt_from_bytes(raw: bytes, source: str = "<memory>") -> PromptRecord:
 def load_prompt(path: Path | str) -> PromptRecord:
     path = Path(path)
     if not path.exists():
-        raise FileNotFoundError(f"Master prompt file not found: {path}")
+        raise FileNotFoundError(f"Prompt file not found: {path}")
     return prompt_from_bytes(path.read_bytes(), source=str(path))

@@ -7,7 +7,6 @@ import zipfile
 
 import pytest
 
-from rxbench.evaluation.comparison import AGREEMENT_CAVEAT, write_comparison
 from rxbench.inference.engine import InferenceEngine
 from rxbench.inference.generation import GenerationConfig
 from rxbench.inference.protocol import create_experiments, run_models, run_protocol
@@ -31,7 +30,7 @@ def test_experiment_preserves_original_bytes_and_prompt(ctx, prompt, png_bytes):
     assert exp.original_path.read_bytes() == png_bytes
     assert exp.record["input"]["original_sha256"] == hashlib.sha256(png_bytes).hexdigest()
     assert (exp.record["input"]["image"]["original_width"], exp.record["input"]["image"]["original_height"]) == (320, 240)
-    assert (exp.path / "prompt" / "master_prompt_snapshot.txt").read_bytes() == ctx.prompt_path.read_bytes()
+    assert (exp.path / "prompt" / "prompt_snapshot.txt").read_bytes() == ctx.prompt_path.read_bytes()
     assert (exp.path / "prompt" / "prompt_hash.txt").read_text().strip() == prompt.sha256
     assert exp.record["protocol"] == {"zero_shot": True, "ocr": False, "retrieval": False, "medicine_catalogue": False,
                                       "model_to_model_communication": False, "automatic_correction": False,
@@ -53,7 +52,7 @@ def test_tampered_input_or_prompt_is_detected(ctx, prompt, png_bytes):
     exp.model_input_path.write_bytes(image_bytes("PNG", text="changed"))
     with pytest.raises(ValueError):
         ctx.manager.load_prepared_image(exp)
-    (exp.path / "prompt" / "master_prompt_snapshot.txt").write_text("shorter prompt")
+    (exp.path / "prompt" / "prompt_snapshot.txt").write_text("shorter prompt")
     with pytest.raises(ValueError):
         ctx.manager.load_prompt(exp)
 
@@ -98,7 +97,7 @@ def test_all_models_get_the_same_image_and_prompt(ctx, png_bytes, jpeg_bytes):
             assert not any("PROTOCOL WARNING" in w for w in m["warnings"])
 
 
-def test_raw_output_is_preserved_exactly_and_parsing_does_not_touch_it(ctx, png_bytes):
+def test_raw_output_is_preserved_exactly(ctx, png_bytes):
     ctx.cfg["models"]["mock_alpha"] = {"mock": {"output_text": AWKWARD}}
     _run(ctx, [("a.png", png_bytes)], ["mock_alpha"])
     exp = ctx.manager.get("EXP_0001")
@@ -106,8 +105,9 @@ def test_raw_output_is_preserved_exactly_and_parsing_does_not_touch_it(ctx, png_
     assert run["raw_text"] == AWKWARD
     assert (exp.path / "mock_alpha" / "raw_output.txt").read_bytes() == AWKWARD.encode("utf-8")
     assert run["metadata"]["output"]["raw_output_sha256"] == hashlib.sha256(AWKWARD.encode("utf-8")).hexdigest()
-    assert run["metadata"]["output"]["parse_status"]["structured_parse_successful"] is False   # plain text
-    assert run["structured"]["parse_status"]["method"] == "none"
+    assert set(run["metadata"]["output"]) == {"raw_output_sha256", "raw_output_chars"}        # nothing is parsed
+    assert sorted(p.name for p in (exp.path / "mock_alpha").iterdir()) == [
+        "metadata.json", "raw_output.txt", "raw_output_with_special_tokens.txt"]
 
 
 def test_one_model_failing_does_not_stop_the_others(ctx, png_bytes):
@@ -203,7 +203,7 @@ def test_prompt_without_exclusion_rule_runs_only_with_explicit_opt_out(ctx, png_
     assert ctx.manager.list_experiments()[0].record["prompt"]["has_printed_text_exclusion"] is False
 
 
-# ---------------------------------------------------------------- privacy, comparison, export
+# ---------------------------------------------------------------- privacy, export
 
 def test_logs_contain_no_document_content_or_file_names(ctx, png_bytes):
     _run(ctx, [("patient_JohnDoe_scan.png", png_bytes)], ["mock_alpha"])
@@ -211,30 +211,16 @@ def test_logs_contain_no_document_content_or_file_names(ctx, png_bytes):
         handler.flush()
     log_text = "".join(p.read_text(encoding="utf-8") for p in (ctx.manager.root.parent / "logs").glob("*.log"))
     assert "EXP_0001" in log_text                       # the run was logged ...
-    for secret in ("JohnDoe", "patient_", "Mockamol", "Testex", "MASTER PROMPT", "Review after"):
+    for secret in ("JohnDoe", "patient_", "Mockamol", "Testex", "VERBATIM PROMPT", "Review after"):
         assert secret not in log_text                   # ... without names, output or prompt text
-
-
-def test_comparison_highlights_differences_without_merging(ctx, png_bytes):
-    _run(ctx, [("a.png", png_bytes)], ["mock_alpha", "mock_beta"])
-    exp = ctx.manager.get("EXP_0001")
-    report = write_comparison(ctx.manager, exp)
-    assert report["caveat"] == AGREEMENT_CAVEAT and report["contains_mock_runs"]
-    assert "medicine_strengths" in report["disagreements"]             # 650 vs 500 mg
-    assert report["sections"]["follow_up_referral"]["status"] == "identical"
-    assert set(report["sections"]["medicine_names"]["values"]) == {"mock_alpha", "mock_beta"}
-    assert not any(k in report for k in ("consensus", "merged", "best_model"))
-    md = (exp.path / "comparison" / "comparison_report.md").read_text(encoding="utf-8")
-    assert "NOT evidence of correctness" in md and "MOCK" in md
 
 
 def test_export_zip_and_metadata(ctx, png_bytes):
     _run(ctx, [("a.png", png_bytes)], ["mock_alpha"])
     exp = ctx.manager.get("EXP_0001")
     names = zipfile.ZipFile(io.BytesIO(export.experiment_zip_bytes(exp))).namelist()
-    for expected in ("EXP_0001/input/original_prescription.png", "EXP_0001/prompt/master_prompt_snapshot.txt",
-                     "EXP_0001/mock_alpha/raw_output.txt", "EXP_0001/mock_alpha/metadata.json",
-                     "EXP_0001/comparison/comparison_report.json"):
+    for expected in ("EXP_0001/input/original_prescription.png", "EXP_0001/prompt/prompt_snapshot.txt",
+                     "EXP_0001/mock_alpha/raw_output.txt", "EXP_0001/mock_alpha/metadata.json"):
         assert expected in names
     rows = export.collect_metadata(ctx.manager)
     assert export.metadata_csv(rows).splitlines()[0].startswith("experiment_id,batch_id,model_key")

@@ -6,7 +6,6 @@
 paths:
   experiments_dir: experiments
   prompt_file: prompts/model_prompt.txt
-  annotations_dir: annotations
   state_dir: .state
   log_dir: logs
   model_registry: model_registry.yaml

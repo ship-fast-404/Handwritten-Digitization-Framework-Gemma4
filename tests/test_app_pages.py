@@ -11,8 +11,7 @@ from rxbench.config import PROJECT_ROOT  # noqa: E402
 from rxbench.inference.generation import GenerationConfig  # noqa: E402
 from rxbench.inference.protocol import run_protocol  # noqa: E402
 
-PAGES = ["hardware_status.py", "model_management.py", "new_experiment.py", "results.py", "comparison.py",
-         "history.py", "annotation.py", "evaluation.py"]
+PAGES = ["hardware_status.py", "model_management.py", "new_experiment.py", "results.py", "history.py"]
 
 
 def _run(page: str) -> AppTest:
@@ -49,22 +48,8 @@ def test_results_page_labels_mock_runs_and_shows_raw_output(app_env, png_bytes):
     assert any("T. Mockamol" in c.value for c in at.code)
 
 
-def test_comparison_page_shows_caveat_and_differences(app_env, png_bytes):
-    run_protocol(app_env, [("a.png", png_bytes)], ["mock_alpha", "mock_beta"], GenerationConfig())
-    at = _run("comparison.py")
-    assert any("NOT evidence of correctness" in w.value for w in at.warning)
-    assert any("MODELS DIFFER" in m.value for m in at.markdown)
-
-
 def test_new_experiment_page_shows_independence_warning_and_prompt_check(app_env):
     at = _run("new_experiment.py")
     assert any("independently" in w.value for w in at.warning)
     assert any("transcribes printed form text" in s.value for s in at.info)     # the prompt check is shown
     assert at.button[0].disabled            # nothing can start without a document
-
-
-def test_evaluation_page_shows_no_accuracy_without_ground_truth(app_env, png_bytes):
-    run_protocol(app_env, [("a.png", png_bytes)], ["mock_alpha"], GenerationConfig())
-    at = _run("evaluation.py")
-    assert any("no annotation" in i.value for i in at.info)
-    assert len(at.dataframe) == 0

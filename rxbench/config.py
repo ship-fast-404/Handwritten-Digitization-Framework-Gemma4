@@ -14,7 +14,6 @@ DEFAULTS: dict[str, Any] = {
     "paths": {
         "experiments_dir": "experiments",
         "prompt_file": "prompts/model_prompt.txt",
-        "annotations_dir": "annotations",
         "state_dir": ".state",
         "log_dir": "logs",
         "model_registry": "model_registry.yaml",
@@ -48,7 +47,6 @@ _ENV_PATH_OVERRIDES = {
     "experiments_dir": "RXBENCH_EXPERIMENTS_DIR",
     "state_dir": "RXBENCH_STATE_DIR",
     "log_dir": "RXBENCH_LOG_DIR",
-    "annotations_dir": "RXBENCH_ANNOTATIONS_DIR",
     "hf_cache_dir": "RXBENCH_HF_CACHE_DIR",
 }
 

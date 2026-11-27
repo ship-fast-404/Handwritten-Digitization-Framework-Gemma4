@@ -50,7 +50,6 @@ def ctx(tmp_path, monkeypatch):
     monkeypatch.setenv("RXBENCH_EXPERIMENTS_DIR", str(tmp_path / "experiments"))
     monkeypatch.setenv("RXBENCH_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("RXBENCH_LOG_DIR", str(tmp_path / "logs"))
-    monkeypatch.setenv("RXBENCH_ANNOTATIONS_DIR", str(tmp_path / "annotations"))
     monkeypatch.delenv("RXBENCH_CONFIG", raising=False)
     from rxbench.context import build_context
     return build_context(enable_mock=True)
